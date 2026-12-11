@@ -12,7 +12,9 @@ Run date 2026-11-16, code at commit `5be9fbd` plus this `benchmark/` folder. Env
    IsolationForest reaches AUC-PR 0.995 and detects every cutting event; a single spindle-energy threshold
    already gives AUC-PR 0.88. The forecasting-residual detectors that the app is built around
    (Darts `ForecastingAnomalyModel`) are *worse* than IsolationForest here (AUC-PR 0.91 and 0.84).
-2. **Lab-to-industry transfer fails for every detector** (AUC-PR 0.35 to 0.56 on the Mazak recording).
+2. **Lab-to-industry transfer fails.** On the Mazak recording the three trained detectors rank below chance
+   (AUC-PR 0.35 to 0.41; the floor is the prevalence, 0.44). The untrained energy baseline still ranks above
+   chance (0.56), but at its lab threshold it detects nothing.
    The forecasting detectors rank the industrial *idle* frames as more anomalous than cutting
    (AUC-ROC below 0.5). All three sensors are about 25 dB quieter at the industrial site, so a threshold
    set in the lab flags nothing (energy baseline F1 = 0.00, event recall 0).
@@ -22,8 +24,9 @@ Run date 2026-11-16, code at commit `5be9fbd` plus this `benchmark/` folder. Env
    this is a distribution-shift problem, not a gain problem (section 2.5).
 4. **Chatter detection is harder and its labels are confounded.** Treating "normal cutting" as the normal
    class, IsolationForest gets AUC-ROC 0.94 across folds, but chatter cuts are mostly up-milling at high RPM
-   and three experiments contribute 86% of chatter frames. A frame-shuffled split inflates AUC-PR from 0.875
-   to 0.979, which is the leakage effect this benchmark was designed to expose.
+   and three experiments contribute 86% of chatter frames. A frame-shuffled split scores AUC-PR
+   0.979 against 0.875 with whole experiments held out (AUC-ROC 0.979 against 0.939). Not all of the AUC-PR gap
+   can be credited to leakage, because the two test sets differ in chatter prevalence (section 2.4).
 5. **My physics-motivated baseline had the wrong sign.** I expected chatter to lower spectral flatness
    (more tonal). On this data chatter frames are *flatter* and carry more high-frequency energy
    (bandwidth, zero-crossing rate, centroid separate chatter with AUC 0.83 to 0.90; flatness as I defined it
@@ -109,7 +112,8 @@ the cost of 26 to 35 isolated false-alarm frames per minute. No smoothing or min
 | darts_linearregression_norm | 0.371 | 0.386 | 0.059 | 0.614 | 0.429 | 61.5 |
 | darts_linearregression_kmeans | 0.353 | 0.342 | 0.159 | 0.620 | 0.357 | 14.2 |
 
-Every detector is at or below chance (the AUC-PR floor is the prevalence, 0.44). IsolationForest's F1 of 0.61
+The three trained detectors are below chance (the AUC-PR floor is the prevalence, 0.44). The energy baseline ranks
+above it (AUC-PR 0.557, AUC-ROC 0.618) but detects no events at its lab threshold. IsolationForest's F1 of 0.61
 is not a success: it flags essentially every frame, which with 44% positives yields F1 ≈ 0.61 by construction.
 Why it fails is in `results/analysis.md`: at KRPM the idle floor is 15 to 18 dB lower and cutting is 20 to 25 dB
 quieter than in the lab in every sensor, so lab statistics simply do not describe the site. The lab energy
@@ -139,11 +143,14 @@ The control only bites when the task is hard, which is exactly what Task 2 shows
 
 Per-fold prevalence of chatter frames: 15%, 75%, 21%, 79%, 13%. The AUC-PR floor therefore moves between 0.13
 and 0.79 from fold to fold, which is why the energy baseline's AUC-PR has a standard deviation of 0.30 while its
-AUC-ROC sits at chance. The sixth fold had no chatter-free cuts and was skipped.
+AUC-ROC sits at chance. The sixth fold (Exp0-3 and Exp1-5) had no chatter cuts and was skipped.
 
 Leaky control for Task 2 (IsolationForest): AUC-PR 0.979 and AUC-ROC 0.979 on shuffled frames versus
-0.875 and 0.939 grouped. **Shuffling adds 0.10 AUC-PR.** A notebook that reports the shuffled number would
-overstate the detector by that much.
+0.875 and 0.939 grouped. The 0.10 gap in AUC-PR is not a clean measure of leakage: the shuffled test
+frames are 58% chatter while the grouped folds average 41%, partly because Exp4-3 (chatter cuts only) is in the
+shuffled control but not in the grouped folds, and AUC-PR rises with prevalence. AUC-ROC does not depend on
+prevalence and differs by 0.04. Either way, a notebook that reports only the shuffled number would overstate the
+detector.
 
 Which spindle features separate chatter frames (single-feature AUC-ROC, from `analysis.md`): bandwidth 0.90,
 zero-crossing rate 0.88, 1.2–2.4 kHz band 0.85, roll-off 0.84, centroid 0.83, flatness 0.79 (so *higher*
