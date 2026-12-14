@@ -1,7 +1,7 @@
 """샘플 다변량 시계열 + 라벨 CSV 생성 스크립트.
 
 3개의 센서(temperature, vibration, pressure)를 가진 30일치 시간단위 시계열을 생성하고,
-인위적으로 5종류의 이상 구간을 삽입한다.
+인위적으로 6종류의 이상 구간을 삽입한다.
 
 생성물:
 - multivariate_sensor.csv : timestamp + 3개 센서 컬럼

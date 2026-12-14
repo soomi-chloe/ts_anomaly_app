@@ -23,7 +23,7 @@ python -m benchmark.run_benchmark --quick # needs the dataset, see benchmark/REA
 
 ---
 
-# 🚨 시계열 이상탐지 자동화 웹앱
+# 시계열 이상탐지 자동화 웹앱
 
 다변량 시계열 CSV를 업로드하면 **EDA → 전처리 → Darts 기반 이상탐지 → 평가 대시보드**까지
 자동으로 수행하는 Streamlit 웹 애플리케이션.
@@ -34,7 +34,7 @@ python -m benchmark.run_benchmark --quick # needs the dataset, see benchmark/REA
 
 ---
 
-## 📂 디렉토리 구조
+## 디렉토리 구조
 
 ```
 ts_anomaly_app/
@@ -67,7 +67,7 @@ ts_anomaly_app/
 └── README.md
 ```
 
-## 🏃 실행 방법
+## 실행 방법
 
 ```bash
 # 1) 의존성 설치
@@ -79,14 +79,14 @@ streamlit run app.py
 
 브라우저에서 `http://localhost:8501` 접속 → 사이드바에서 페이지 1~4를 순서대로 진행.
 
-## 🧪 샘플 데이터
+## 샘플 데이터
 
 `sample_data/` 폴더에 시간 단위 30일치(720시점) 3변수 센서 시뮬레이션이 포함됩니다.
 - `multivariate_sensor.csv`: 시계열 (timestamp + temperature + vibration + pressure)
 - `multivariate_sensor_labels.csv`: 라벨 (timestamp + label, 양성 88/720, 12.2%)
 - `multivariate_sensor_with_label.csv`: 위 두 파일을 한 CSV로 결합 (컬럼 지정 시나리오용)
 
-데이터에는 5가지 종류의 인위적 이상이 삽입되어 있습니다.
+데이터에는 6가지 종류의 인위적 이상이 삽입되어 있습니다.
 1. 단발성 스파이크 (temperature, +8℃)
 2. 단발성 음의 스파이크 (pressure, -3.5 bar)
 3. 점진적 드리프트 (vibration)
@@ -99,16 +99,16 @@ streamlit run app.py
 python sample_data/_generate_sample.py
 ```
 
-## 🔍 페이지 흐름
+## 페이지 흐름
 
 | 페이지 | 기능 |
 |---|---|
-| 📁 데이터 업로드 | CSV 업로드(파일 변경 시 세션 초기화) / 시간 인덱스·변수 선택 / (선택) 라벨 등록 |
-| 🔍 탐색적 분석 | 기초 통계 / 시계열 시각화 / ADF·Ljung-Box / 상관행렬 / 결측치 위치 |
-| ⚙️ 이상탐지 설정 | 학습-테스트 분할 / 스케일러·차분 / 다변량 처리 방식 / 모형 + Scorer / 실행 |
-| 📊 결과 대시보드 | 이상 구간 시각화 / 임계값 슬라이더 / 점수 분포 / 지도(AUC-ROC/PR/F1/CM) ↔ 비지도 지표 자동 전환 / Scorer 비교 / CSV 다운로드 |
+| 데이터 업로드 | CSV 업로드(파일 변경 시 세션 초기화) / 시간 인덱스·변수 선택 / (선택) 라벨 등록 |
+| 탐색적 분석 | 기초 통계 / 시계열 시각화 / ADF·Ljung-Box / 상관행렬 / 결측치 위치 |
+| 이상탐지 설정 | 학습-테스트 분할 / 스케일러·차분 / 다변량 처리 방식 / 모형 + Scorer / 실행 |
+| 결과 대시보드 | 이상 구간 시각화 / 임계값 슬라이더 / 점수 분포 / 지도(AUC-ROC/PR/F1/CM) ↔ 비지도 지표 자동 전환 / Scorer 비교 / CSV 다운로드 |
 
-## 🤖 지원 모형 & Scorer
+## 지원 모형 & Scorer
 
 **예측 모형**: LinearRegression / Ridge / XGBoost / LightGBM / ExponentialSmoothing / AutoARIMA
 - 회귀·트리 모형: `ForecastingAnomalyModel`에 직접 투입 (다변량 지원)
@@ -121,7 +121,7 @@ python sample_data/_generate_sample.py
 - `Per-Variable` — 변수별 독립 학습 후 평균 통합
 - `Reproduce` — `final.md`/`mid.ipynb` 방식 재현 (해당 데이터셋 한정)
 
-## 📈 평가지표
+## 평가지표
 
 라벨이 있으면 자동으로 **지도 평가**로 전환:
 - AUC-ROC, AUC-PR, Precision, Recall, F1, Confusion Matrix
@@ -132,7 +132,7 @@ python sample_data/_generate_sample.py
 - 탐지 이상 수/비율, 평균/표준편차/분위수
 - 예측 잔차 통계
 
-## ☁️ 배포 (Streamlit Community Cloud)
+## 배포 (Streamlit Community Cloud)
 
 1. 이 디렉토리를 GitHub 리포지토리로 푸시
 2. https://streamlit.io/cloud 에서 새 앱 생성 → `app.py` 지정
@@ -141,7 +141,7 @@ python sample_data/_generate_sample.py
 
 > Cloud는 CPU 전용이므로 통계/회귀/트리 모형으로 운영 권장.
 
-## ⚠️ 주의
+## 주의
 
 - Windows + Streamlit의 한글 페이지 파일명은 정상 동작하지만, OS·Python 인코딩에 따라
   Streamlit Cloud에서는 파일 이름의 이모지가 메뉴에 표시될 수도 있습니다.
