@@ -12,6 +12,9 @@ chatter-detection task. Every metric is implemented from its definition in `benc
 against scikit-learn in `tests/`. Results and a "where this analysis could be wrong" section are in
 [benchmark/REPORT.md](benchmark/REPORT.md).
 
+**How this was made.** I chose the questions, the splits and the checks; most of the code and tests were
+written with an AI coding assistant, and I ran and reviewed every result.
+
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest -q                       # 43 tests: metrics vs scikit-learn, feature extraction, label conversion
